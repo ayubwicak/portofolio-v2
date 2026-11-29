@@ -387,7 +387,7 @@ section{
 /* Container Resume mengikuti lebar & padding section lain persis. */
 #resume > .wrap{max-width:1060px;margin:0 auto;padding:0 24px}
 #testi{background:#f4f6f9;border-top:1px solid #e7ecf2;border-bottom:1px solid #e7ecf2}
-#contact{background:#ffffff} /* POLOS tanpa .bg-fx */
+#contact{background:#ffffff} /* putih bersih + pola kode animasi */
 
 .tag{
   display:inline-block;
@@ -551,8 +551,272 @@ p.m{color:var(--muted);margin:0 0 18px}
   border:1px solid rgba(255,255,255,.13);
   animation:edCtaBreathe 22s ease-in-out infinite;
 }
-.fx-cta .cta-rings i:nth-child(2){inset:80px;border-color:rgba(255,255,255,.1);animation-duration:28s;animation-delay:-7s}
+.fx-cta .cta-rings i:nth-child(2){inset:80px;border-color:rgba(255,255,255,.18);animation-duration:28s;animation-delay:-7s}
 .fx-cta .cta-rings i:nth-child(3){inset:160px;border-color:rgba(255,255,255,.08);animation-duration:18s;animation-delay:-12s}
+
+/* 7I. PENYEMPURNAAN .bg-fx: DETAIL TEKNIS + SIMBOL IT MELAYANG */
+/* 7I-A. #about: cincin berlapis + chip kode + garis pindai */
+.fx-about .ab-rings::before,
+.fx-about .ab-rings::after{
+  content:"";
+  position:absolute;
+  inset:36px;
+  border:1px dashed rgba(2,54,89,.1);
+  border-radius:50%;
+  animation:edSpinCCW 54s linear infinite;
+}
+.fx-about .ab-rings::after{
+  inset:88px;
+  border-style:solid;
+  border-color:rgba(2,54,89,.07);
+  animation:edSpinCW 42s linear infinite;
+}
+.fx-about .ab-wash::after{
+  content:"";
+  position:absolute;
+  inset:38%;
+  border:1px solid rgba(2,54,89,.08);
+  border-radius:50%;
+  animation:edWashBreathe 18s ease-in-out infinite reverse;
+}
+.fx-about::before{
+  content:"{ }   </>   () =>\A git status  ·  OK\A 0101  ·  1010";
+  position:absolute;
+  left:3%;top:32%;
+  font:400 12px/2.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:.08em;
+  color:rgba(2,54,89,.2);
+  white-space:pre;
+  user-select:none;
+  text-shadow:0 0 16px rgba(255,255,255,.95);
+  animation:codeFloatB 18s ease-in-out infinite;
+}
+.fx-about::after{
+  content:"";
+  position:absolute;
+  left:6%;top:14%;
+  width:1px;height:34%;
+  background:linear-gradient(rgba(2,54,89,0),rgba(2,54,89,.1),rgba(2,54,89,0));
+  animation:edScanY 12s ease-in-out infinite;
+}
+
+/* 7I-B. #portfolio: chip kode mengambang + sapuan pindai */
+.fx-port::before{
+  content:"</>   { }   () =>\A npm run build  ·  200 OK\A const app = () => <div />";
+  position:absolute;
+  right:3%;top:12%;
+  font:400 13px/2.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:.05em;
+  color:rgba(2,54,89,.22);
+  text-align:right;
+  white-space:pre;
+  user-select:none;
+  text-shadow:0 0 16px rgba(244,246,249,.95);
+  animation:codeFloatA 20s ease-in-out infinite;
+}
+.fx-port::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:0;
+  height:120px;
+  background:linear-gradient(180deg,rgba(2,54,89,.045),transparent);
+  animation:edScanY 14s ease-in-out infinite;
+}
+
+/* 7I-C. #certificates: cincin lumut + tanda verifikasi + nodus denyut */
+.fx-cert .ct-rings::after{
+  content:"";
+  position:absolute;
+  inset:48px;
+  border:1px dashed rgba(2,54,89,.08);
+  border-radius:50%;
+  animation:edSpinCW 50s linear infinite;
+}
+.fx-cert::before{
+  content:"✓  verified\A SHA  ·  256\A 2026 / 01";
+  position:absolute;
+  left:4%;top:18%;
+  font:400 12px/2.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:rgba(2,54,89,.2);
+  white-space:pre;
+  user-select:none;
+  text-shadow:0 0 16px rgba(255,255,255,.95);
+  animation:codeFloatA 26s ease-in-out infinite;
+}
+.fx-cert::after{
+  content:"";
+  position:absolute;
+  right:8%;bottom:12%;
+  width:96px;height:96px;
+  border:1px solid rgba(2,54,89,.09);
+  border-radius:50%;
+  animation:edPulse 10s ease-in-out infinite;
+}
+
+/* 7I-D. #skills: simbol kode ikut parallax + kotak drafting berputar */
+.fx-skills .sk-layer::before{
+  content:"{ }   </>   () =>\A const grow = () => true;";
+  position:absolute;
+  right:6%;top:16%;
+  font:400 13px/2.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:rgba(2,54,89,.22);
+  text-align:right;
+  white-space:pre;
+  user-select:none;
+  text-shadow:0 0 16px rgba(244,246,249,.95);
+  animation:codeFloatB 17s ease-in-out infinite;
+}
+.fx-skills .sk-layer::after{
+  content:"";
+  position:absolute;
+  left:2%;bottom:18%;
+  width:120px;height:120px;
+  border:1px solid rgba(2,54,89,.08);
+  transform:rotate(45deg);
+  animation:edSpinCW 26s linear infinite;
+}
+
+/* 7I-E. #testi: jejak git + cincin putus-putus di balik kutipan */
+.fx-testi::before{
+  content:"</>  { }  () =>  ;\A git log --oneline\A 1010 0110 1100";
+  position:absolute;
+  right:3%;top:14%;
+  font:400 12px/2.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:rgba(2,54,89,.22);
+  text-align:right;
+  white-space:pre;
+  user-select:none;
+  text-shadow:0 0 16px rgba(244,246,249,.95);
+  animation:codeFloatA 18s ease-in-out infinite;
+}
+.fx-testi::after{
+  content:"";
+  position:absolute;
+  left:5%;top:20%;
+  width:180px;height:180px;
+  border:1px dashed rgba(2,54,89,.08);
+  border-radius:50%;
+  animation:edSpinCCW 32s linear infinite;
+}
+
+/* 7I-F. #cta: kode redup + kotak putus-putus pada latar gelap */
+.fx-cta::before{
+  content:"</>   { }   () =>   ;\A npm run build  ·  deployed\A const dream = () => real;";
+  position:absolute;
+  left:4%;top:16%;
+  font:400 12px/2.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:rgba(255,255,255,.18);
+  white-space:pre;
+  user-select:none;
+  animation:codeFloatB 18s ease-in-out infinite;
+}
+.fx-cta::after{
+  content:"";
+  position:absolute;
+  right:6%;bottom:18%;
+  width:90px;height:90px;
+  border:1px dashed rgba(255,255,255,.12);
+  animation:edSpinCW 24s linear infinite;
+}
+
+@media(max-width:580px){
+  .fx-about::before,.fx-port::before,.fx-cert::before,
+  .fx-skills .sk-layer::before,.fx-testi::before,.fx-cta::before{
+    font-size:10px;
+    opacity:.75;
+  }
+}
+
+/* 7H. LATAR PUTIH: GRID EDITOR + SIMBOL KODE (AGAR TIDAK TERLIHAT KOSONG) */
+#about,#certificates,#resume,#contact{
+  background-color:#ffffff;
+  background-image:
+    url("/assets/code-pattern.svg"),
+    linear-gradient(rgba(2,54,89,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(2,54,89,.07) 1px,transparent 1px);
+  background-size:480px 320px,72px 72px,72px 72px;
+  background-repeat:repeat;
+  animation:codePatternDrift 30s linear infinite;
+}
+
+#about::before,#about::after,
+#certificates::before,#certificates::after,
+#resume::before,#resume::after,
+#contact::before,#contact::after{
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13px;
+  line-height:2.3;
+  letter-spacing:.05em;
+  color:rgba(2,54,89,.22);
+  white-space:pre;
+  user-select:none;
+  text-shadow:0 0 18px rgba(255,255,255,.95);
+}
+#about::before{
+  content:"</>   { }   () =>   ;\A const ready = true;\A npm run dev  ·  git push\A [ ok ] build passed";
+  top:58px;left:0;
+  animation:codeFloatA 14s ease-in-out infinite;
+}
+#about::after{
+  content:"if (ok) { return 1; }\A <div class=code>\A while (x < 10) x++\A 1010  ·  0110";
+  bottom:58px;right:0;
+  text-align:right;
+  animation:codeFloatB 18s ease-in-out infinite;
+}
+#certificates::before{
+  content:"import React from 'react'\A export default function(){}\A return <div />\A ✓ verified";
+  top:58px;right:0;
+  text-align:right;
+  animation:codeFloatB 15s ease-in-out infinite;
+}
+#certificates::after{
+  content:"git status  ·  npm build\A 200 OK  404 Not Found\A SELECT * FROM users\A +12 files changed";
+  bottom:56px;left:0;
+  animation:codeFloatA 18s ease-in-out infinite;
+}
+#resume::before{
+  content:"const skills = [HTML, CSS]\A function solve(problem){ }\A console.log('done')\A 3 commits today";
+  top:60px;left:0;
+  animation:codeFloatA 16s ease-in-out infinite;
+}
+#resume::after{
+  content:"try { build() } catch(e) {}\A await fetch('/api')\A <br /> <hr /> <img />\A return true;";
+  bottom:60px;right:0;
+  text-align:right;
+  animation:codeFloatB 19s ease-in-out infinite;
+}
+#contact::before{
+  content:"npm install\A npm run dev\A localhost:5173\A git push -u origin";
+  top:58px;right:0;
+  text-align:right;
+  animation:codeFloatB 13s ease-in-out infinite;
+}
+#contact::after{
+  content:"</>  { }  () =>\A mailto:hello@dev\A git commit -m update\A 200 OK";
+  bottom:58px;left:0;
+  animation:codeFloatA 16s ease-in-out infinite;
+}
+@media(max-width:580px){
+  #about::before,#about::after,
+  #certificates::before,#certificates::after,
+  #resume::before,#resume::after,
+  #contact::before,#contact::after{font-size:11px;color:rgba(2,54,89,.18)}
+}
+@keyframes codePatternDrift{
+  from{background-position:0 0,0 0,0 0}
+  to{background-position:480px 320px,72px 0,0 72px}
+}
+@keyframes codeFloatA{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(20px,-14px,0)}
+}
+@keyframes codeFloatB{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(-20px,14px,0)}
+}
 
 /* ==========================================================================
    8. TENTANG SAYA (#about) — 3 ANGKA STATISTIK + 3 KARTU FAKTA BERSIH
@@ -1548,6 +1812,8 @@ footer{
   50%{transform:translate(-46%,-53%) scale(1.09)}
 }
 @keyframes edCtaBreathe{0%,100%{transform:scale(1);opacity:.72}50%{transform:scale(1.07);opacity:1}}
+@keyframes edScanY{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(60px);opacity:1}}
+@keyframes edPulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.15);opacity:1}}
 
 /* ==========================================================================
    22. RESPONSIF TABLET & MOBILE + PREFERS-REDUCED-MOTION
