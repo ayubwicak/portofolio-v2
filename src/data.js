@@ -49,8 +49,8 @@ export const DATA = {
   // Daftar peran yang bergantian diketik halus di Hero (boleh diisi 1 atau lebih)
   roles: ["Software Developer.", "Software Testing.", "UI/UX."],
   sub: "Penguji perangkat lunak yang berfokus pada kode bersih, bebas bug, dan pengalaman pengguna yang mulus.",
-  photo: "", // Contoh: "assets/foto-profil.jpg" atau URL gambar potret 3:4
-  cv: "#",   // Contoh: "assets/CV-Nama-Anda.pdf"
+  photo: "/assets/foto-ayub.jpeg", // Foto profil potret 3:4 di public/assets
+  cv: "/assets/CV-Ayub-Wicaksono.pdf", // File CV PDF di public/assets
   email: "ayubwicak27@gmail.com",
 
   // --- 2. Bagian Tentang Saya & 3 Angka Ringkasan ---
