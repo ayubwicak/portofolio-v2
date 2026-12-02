@@ -68,6 +68,7 @@ export default function Hero() {
   const [tab, setTab] = useState('config');
   const [lines, setLines] = useState([{ id: 0, content: INITIAL_TERMINAL, delay: 0 }]);
   const [input, setInput] = useState('');
+  const [spread, setSpread] = useState({ blue: false, purple: false });
   const nextId = useRef(1);
   const outputRef = useRef(null);
   const inputRef = useRef(null);
@@ -262,8 +263,14 @@ export default function Hero() {
         aria-hidden="true"
         className="hero-bg-fade pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       >
-        <span className="hero-aurora hero-aurora--blue" />
-        <span className="hero-aurora hero-aurora--purple" />
+        <span
+          className={`hero-aurora hero-aurora--blue ${spread.blue ? 'aurora-active' : ''}`}
+          onClick={() => setSpread({ blue: true, purple: false })}
+        />
+        <span
+          className={`hero-aurora hero-aurora--purple ${spread.purple ? 'aurora-active' : ''}`}
+          onClick={() => setSpread({ blue: false, purple: true })}
+        />
         <HeroParticles />
       </div>
 
