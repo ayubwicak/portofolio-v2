@@ -320,8 +320,7 @@ html:not(.dark) .spotlight::after {
   border-radius: 9999px;
   filter: blur(90px);
   opacity: 0;
-  animation: auroraReveal 2s cubic-bezier(0.22, 1, 0.36, 1) both,
-    auroraFloat 15s ease-in-out infinite;
+  animation: auroraReveal 2s cubic-bezier(0.22, 1, 0.36, 1) both;
   pointer-events: none;
 }
 .hero-aurora--blue {
@@ -367,9 +366,9 @@ html:not(.dark) .spotlight::after {
   }
 }
 
-/* Class: saat aktif (setelah klik) → stop float, jalankan spread */
+/* Class: saat aktif (setelah klik) → stop animasi, hapus event pointer */
 .hero-aurora.aurora-active {
-  animation-play-state: paused;
+  animation: none;
   pointer-events: none;
 }
 
