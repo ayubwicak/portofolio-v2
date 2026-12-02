@@ -10,7 +10,18 @@ export default function HeroParticles() {
   const canvasWidthRef = useRef(1);
   const canvasHeightRef = useRef(1);
   const particlesRef = useRef([]);
-  const initRef = useRef(false);
+
+  // Atur posisi awal di tengah-layar (bukan 0,0)
+  const initDefaultPosition = () => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (rect) {
+      canvasWidthRef.current = Math.max(1, rect.width);
+      canvasHeightRef.current = Math.max(1, rect.height);
+    } else {
+      canvasWidthRef.current = window.innerWidth || 1;
+      canvasHeightRef.current = window.innerHeight || 1;
+    }
+  };
 
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
@@ -19,161 +30,81 @@ export default function HeroParticles() {
     if (!ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    // ====== LOG: status ukuran saat mount ======
-    const rect = canvas.getBoundingClientRect();
-    const par = canvas.parentElement?.getBoundingClientRect();
-    console.log('[PARTICLE] MT1: { rw:', rect.width, ' rh:', rect.height,
-      ', pw:', par ? par.width : 'no-parent', ', ph:', par ? par.height : 'no-parent',
-      ', iw:', window.innerWidth, ', ih:', window.innerHeight,
-      ', rs:', document.readyState, '}');
-
-    // ====== HITUNG UKURAN: fallback urutan penting ======
-    let width = rect.width;
-    let height = rect.height;
-
-    if (width < 1) width = canvas.offsetWidth;
-    if (height < 1) height = canvas.offsetHeight;
-    if (width < 1) width = canvas.clientWidth;
-    if (height < 1) height = canvas.clientHeight;
-    if (width < 1 && par) { width = par.width; height = par.height; }
-    if (width < 1) width = window.innerWidth;
-    if (height < 1) height = window.innerHeight;
-
-    width = Math.max(1, width);
-    height = Math.max(1, height);
-
-    canvasWidthRef.current = width;
-    canvasHeightRef.current = height;
-
-    console.log('[PARTICLE] UKURAN SETTLE: W=', width, 'H=', height,
-      '| offsetW:', canvas.offsetWidth, '| clientW:', canvas.clientWidth);
-
-    // Jika dimensi masih 0 total, coba ResizeObserver
-    if (width < 1 || height < 1) {
-      console.log('[PARTICLE] Dimensi 0 setelah fallback, pakai ResizeObserver');
-      const ro = new ResizeObserver(entries => {
-        const entry = entries[0];
-        if (entry.contentBoxSize) {
-          canvasWidthRef.current = Math.max(1, entry.contentBoxSize.inlineBlock || entry.contentBoxSize[0].inlineBlock || 1);
-          canvasHeightRef.current = Math.max(1, entry.contentBoxSize.block || entry.contentBoxSize[0].block || 1);
-        } else {
-          canvasWidthRef.current = Math.max(1, entry.target.offsetWidth);
-          canvasHeightRef.current = Math.max(1, entry.target.offsetHeight);
-        }
-        console.log('[PARTICLE] ResizeObserver: W=', canvasWidthRef.current, 'H=', canvasHeightRef.current);
-        ro.disconnect();
-        initRef.current = true;
-        runInitAndStart();
-      });
-      if (canvas.parentElement) ro.observe(canvas.parentElement);
-      else ro.observe(canvas);
-      return;
-    }
-
-    // ====== INISIALISASI PARTIKEL ======
-    if (initRef.current) return;
-    initRef.current = true;
-
-    // Hitung jumlah partikel
-    const count = width < 640
-      ? Math.max(36, Math.round((width * 0.60) / 16))
-      : Math.max(28, Math.min(160, Math.round(width / 16)));
-
-    particles = Array.from({ length: count }, (_, i) => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.5,
-      vy: (Math.random() - 0.5) * 0.5,
-      r: 0.8 + Math.random() * 1.8,
-      color: COLORS[i % COLORS.length],
-      life: Math.random(),
-    }));
-
-    console.log('[PARTICLE] init done, count=', count,
-      '| first3:', particles.slice(0, 3).map(p => ({ x: p.x.toFixed(2), y: p.y.toFixed(2) })));
-
-    // ====== LOOP ANIMASI ======
-    let widthLocal = canvasWidthRef.current;
-    let heightLocal = canvasHeightRef.current;
-    let particlesLocal = particles;
+    let width = canvasWidthRef.current;
+    let height = canvasHeightRef.current;
+    let particles = [];
     let frame = 0;
-    let lastTime = 0;
     let inView = true;
     const pointer = { x: -9999, y: -9999, active: false };
 
-    // ====== LOG: 5 frame pertama ======
-    const tick = (timestamp) => {
-      const dt = timestamp - lastTime;
-      if (frame < 5) {
-        console.log('[PARTICLE] frame', frame, { dt: dt.toFixed(3), ts: timestamp, lt: lastTime });
-      }
-      lastTime = timestamp;
-      frame++;
+    const build = () => {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      if (frame >= 5) {
-        if (particlesLocal && particlesLocal.length > 0) {
-          console.log('[PARTICLE] after loop start: first 3 particles:');
-          for (let i = 0; i < Math.min(3, particlesLocal.length); i++) {
-            const p = particlesLocal[i];
-            console.log('[PARTICLE] particle', i, { x: (p.x||0).toFixed(2), y: (p.y||0).toFixed(2), vx: (p.vx||0).toFixed(2), vy: (p.vy||0).toFixed(2) });
-          }
-        }
-        drawLoop();
-        return;
-      }
-      draw();
-      requestAnimationFrame(tick);
+      const desktopMin = 28;
+      const desktopMax = 160;
+      const mobileFragment = 0.60;
+      const mobileMin = 36;
+
+      const count = width < 640
+        ? Math.max(mobileMin, Math.round((width * mobileFragment) / 16))
+        : Math.max(desktopMin, Math.min(desktopMax, Math.round(width / 16)));
+
+      // Inisialisasi acak: bulir tersebar natural di seluruh canvas
+      particles = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5,
+        r: 0.8 + Math.random() * 1.8,
+        color: COLORS[i % COLORS.length],
+        life: Math.random(),
+      }));
     };
 
-    const draw = () => {
-      if (widthLocal < 1 || heightLocal < 1) {
-        console.log('[PARTICLE] SKIP draw: W<1 || H<1', { w: widthLocal, h: heightLocal });
-        return;
-      }
-      ctx.clearRect(0, 0, widthLocal, heightLocal);
+    const draw = (animate) => {
+      const w = canvasWidthRef.current;
+      const h = canvasHeightRef.current;
+      if (w < 1 || h < 1) return;
+      ctx.clearRect(0, 0, w, h);
 
-      const linkDist = widthLocal < 640 ? Math.max(24, Math.round(widthLocal * 0.10)) : Math.max(32, Math.round(widthLocal * 0.08));
-      const cursorRadius = widthLocal < 640 ? 110 : 140;
+      // Jarak koneksi yang pendek agar bulir terlihat natural
+      const linkDist = width < 640 ? Math.max(24, Math.round(width * 0.10)) : Math.max(32, Math.round(width * 0.08));
+
+      // Radius kecil, jangkauan kursor juga pendek
+      const cursorRadius = width < 640 ? 110 : 140;
       const cursorForce = 0.00012;
 
-      if (particlesLocal && particlesLocal.length > 0) {
-        const first3 = particlesLocal.slice(0, 3).map(p => ({
-          x: p.x === undefined || p.x === null || isNaN(p.x) ? 'NaN' : Number(p.x).toFixed(2),
-          y: p.y === undefined || p.y === null || isNaN(p.y) ? 'NaN' : Number(p.y).toFixed(2),
-          vx: p.vx === undefined || p.vx === null || isNaN(p.vx) ? 'NaN' : Number(p.vx).toFixed(2),
-          vy: p.vy === undefined || p.vy === null || isNaN(p.vy) ? 'NaN' : Number(p.vy).toFixed(2),
-        }));
-        console.log('[PARTICLE] frame draw first3:', first3);
-      }
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
 
-      for (let i = 0; i < particlesLocal.length; i++) {
-        const p = particlesLocal[i];
-        if (!p) continue;
-
-        if (p.x === undefined || p.x === null || isNaN(p.x)) {
-          console.log('[PARTICLE] particle', i, 'HAS NaN/undefined x! resetting to center');
-          p.x = widthLocal / 2;
-          p.y = heightLocal / 2;
+        if (animate) {
+          // Pointer follow: sangat sedikit, jangkauan pendek
+          const dx = pointer.x - p.x;
+          const dy = pointer.y - p.y;
+          const dist2 = dx * dx + dy * dy;
+          if (pointer.active && dist2 < cursorRadius * cursorRadius && dist2 > 1) {
+            p.vx += dx * cursorForce;
+            p.vy += dy * cursorForce;
+          }
+          p.vx *= 0.994;
+          p.vy *= 0.994;
+          const speed = Math.hypot(p.vx, p.vy);
+          if (speed > 0.7) {
+            p.vx = (p.vx / speed) * 0.7;
+            p.vy = (p.vy / speed) * 0.7;
+          }
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+          p.x = Math.max(1, Math.min(w, p.x));
+          p.y = Math.max(1, Math.min(h, p.y));
         }
-        if (p.y === undefined || p.y === null || isNaN(p.y)) {
-          console.log('[PARTICLE] particle', i, 'HAS NaN/undefined y! resetting to center');
-          p.x = widthLocal / 2;
-          p.y = heightLocal / 2;
-        }
-        if ((p.vx === undefined || p.vx === null || isNaN(p.vx))) {
-          console.log('[PARTICLE] particle', i, 'HAS NaN/undefined vx! resetting');
-          p.vx = (Math.random() - 0.5) * 0.5;
-        }
-        if ((p.vy === undefined || p.vy === null || isNaN(p.vy))) {
-          console.log('[PARTICLE] particle', i, 'HAS NaN/undefined vy! resetting');
-          p.vy = (Math.random() - 0.5) * 0.5;
-        }
-
-        if (p.x < 0 || p.x > widthLocal) p.vx *= -1;
-        if (p.y < 0 || p.y > heightLocal) p.vy *= -1;
-        p.x = Math.max(1, Math.min(widthLocal, p.x));
-        p.y = Math.max(1, Math.min(heightLocal, p.y));
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -181,10 +112,11 @@ export default function HeroParticles() {
         ctx.fill();
       }
 
-      for (let i = 0; i < particlesLocal.length; i++) {
-        const a = particlesLocal[i];
-        for (let j = i + 1; j < particlesLocal.length; j++) {
-          const b = particlesLocal[j];
+      // Garis koneksi dengan jarak pendek
+      for (let i = 0; i < particles.length; i++) {
+        const a = particles[i];
+        for (let j = i + 1; j < particles.length; j++) {
+          const b = particles[j];
           const dx = a.x - b.x;
           const dy = a.y - b.y;
           const dist = Math.hypot(dx, dy);
@@ -199,47 +131,106 @@ export default function HeroParticles() {
         }
       }
 
-      canvasWidthRef.current = widthLocal;
-      canvasHeightRef.current = heightLocal;
-      particlesRef.current = particlesLocal;
-    };
-
-    const drawLoop = () => {
-      if (inView && !reduce) {
-        draw();
-        requestAnimationFrame(drawLoop);
+      // Jejak kursor dengan jangkauan pendek
+      if (pointer.active) {
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < cursorRadius) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.strokeStyle = `rgba(88,166,255,${(0.15 * (1 - dist / cursorRadius)).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
       }
+
+      canvasWidthRef.current = width;
+      canvasHeightRef.current = height;
+      particlesRef.current = particles;
     };
 
-    // Mulai loop
-    const now = performance.now();
-    tick(now);
+    const stop = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    };
 
-    // Event listeners
-    window.addEventListener('resize', () => {
-      const rect = canvas.getBoundingClientRect();
-      widthLocal = Math.max(1, rect.width);
-      heightLocal = Math.max(1, rect.height);
-      canvas.width = Math.round(widthLocal * dpr);
-      canvas.height = Math.round(heightLocal * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    });
-    window.addEventListener('pointermove', (e) => {
+    const loop = () => {
+      if (!inView || document.hidden || reduce) {
+        frame = 0;
+        return;
+      }
+      draw(true);
+      frame = requestAnimationFrame(loop);
+    };
+
+    const start = () => {
+      if (frame || reduce || !inView || document.hidden) return;
+      frame = requestAnimationFrame(loop);
+    };
+
+    const onResize = () => {
+      initDefaultPosition();
+      build();
+      if (reduce) draw(false);
+      else start();
+    };
+
+    const onPointerMove = (e) => {
       const rect = canvas.getBoundingClientRect();
       pointer.x = e.clientX - rect.left;
       pointer.y = e.clientY - rect.top;
       pointer.active =
-        pointer.x >= 0 && pointer.x <= rect.width &&
-        pointer.y >= 0 && pointer.y <= rect.height;
-    });
-    window.addEventListener('pointerleave', () => {
+        pointer.x >= 0 &&
+        pointer.x <= rect.width &&
+        pointer.y >= 0 &&
+        pointer.y <= rect.height;
+    };
+
+    const onPointerLeave = () => {
       pointer.active = false;
       pointer.x = -9999;
       pointer.y = -9999;
-    });
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+
+    let io;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+          if (inView) start();
+          else stop();
+        },
+        { threshold: 0 }
+      );
+      io.observe(canvas);
+    }
+
+    build();
+    if (reduce) draw(false);
+    else start();
+
+    window.addEventListener('resize', onResize);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerleave', onPointerLeave);
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
-      console.log('[PARTICLE] cleanup');
+      stop();
+      io?.disconnect();
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerleave', onPointerLeave);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [reduce]);
 
