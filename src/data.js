@@ -246,10 +246,10 @@ export const DATA = {
   // --- 6. Bagian Resume (Pengalaman & Pendidikan) ---
   experience: [
     {
-      when: "Agustus 2026 – Desember 2026",
-      what: "Magang di KWaS",
+      when: "Agustus 2026 – sekarang",
+      what: "Fullstack Developer Intern di KWaS",
       where: "",
-      desc: "Menjalani program magang di perusahaan KWaS, menerapkan keahlian pengembangan perangkat lunak dalam lingkungan kerja profesional."
+      desc: "Berperan sebagai Fullstack Developer dalam mengimplementasikan software perusahaan, mulai dari antarmuka hingga backend. Terlibat dalam pengembangan chatbot WhatsApp hingga siap dipakai di lingkungan produksi."
     },
     {
       when: "Maret 2023 – September 2023",

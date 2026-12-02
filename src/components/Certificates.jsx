@@ -1,129 +1,113 @@
-import { useEffect, useRef, useState } from 'react';
-import { DATA } from '../data';
-import { movePill } from '../shared';
-import CertThumb from './CertThumb';
+import { useState } from 'react';
+import { useCategoryLabel, useData, useLang } from '../i18n';
 import Reveal from './Reveal';
 
-const certificates = Array.isArray(DATA.certificates) ? DATA.certificates : [];
+const ALL = 'all';
+
+const CATEGORY_STYLES = {
+  Penghargaan: {
+    badge: 'bg-gh-yellow/15 text-amber-700 dark:text-gh-yellow border-gh-yellow/30',
+    hover: 'hover:border-gh-yellow dark:hover:border-gh-yellow',
+  },
+  'AI Dev': {
+    badge: 'bg-gh-purple/15 text-purple-700 dark:text-gh-purple border-gh-purple/30',
+    hover: 'hover:border-gh-purple dark:hover:border-gh-purple',
+  },
+};
+
+const DEFAULT_STYLE = {
+  badge: 'bg-gh-blue/15 text-blue-700 dark:text-gh-blue border-gh-blue/30',
+  hover: 'hover:border-gh-blue dark:hover:border-gh-blue',
+};
 
 export default function Certificates({ onOpen }) {
-  const categories = ['Semua', ...new Set(certificates.map((c) => c.category || 'Lainnya'))];
-  const [active, setActive] = useState('Semua');
-  const filtersRef = useRef(null);
-  const pillRef = useRef(null);
-  const gridRef = useRef(null);
-  const firstRender = useRef(true);
-
-  useEffect(() => {
-    movePill(pillRef.current, filtersRef.current?.querySelector('button.on'));
-  }, [active]);
-
-  useEffect(() => {
-    const onResize = () =>
-      movePill(pillRef.current, filtersRef.current?.querySelector('button.on'));
-    window.addEventListener('resize', onResize);
-    if (document.fonts?.ready) document.fonts.ready.then(onResize).catch(() => {});
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    const cards = gridRef.current?.querySelectorAll('.certCard') || [];
-    let index = 0;
-    cards.forEach((card) => {
-      const hidden = active !== 'Semua' && card.dataset.c !== active;
-      card.classList.toggle('hide', hidden);
-      if (!hidden) {
-        card.classList.add('in');
-        card.classList.remove('pop');
-        void card.offsetWidth;
-        card.style.animationDelay = index * 0.05 + 's';
-        card.classList.add('pop');
-        index++;
-      }
-    });
-  }, [active]);
-
-  const openCard = (index) => onOpen(index, 'next');
+  const { t } = useLang();
+  const DATA = useData();
+  const catLabel = useCategoryLabel();
+  const certificates = Array.isArray(DATA.certificates) ? DATA.certificates : [];
+  const categoryValues = [ALL, ...new Set(certificates.map((c) => c.category || 'Other'))];
+  const [active, setActive] = useState(ALL);
+  const filtered =
+    active === ALL
+      ? certificates
+      : certificates.filter((c) => (c.category || 'Other') === active);
+  const categoryText = (value) => (value === ALL ? t('filter.all') : catLabel(value));
 
   return (
-    <section id="certificates">
-      <div className="bg-fx fx-cert" aria-hidden="true">
-        <span className="ct-corner tl" />
-        <span className="ct-corner br" />
-        <span className="ct-orb" />
-        <div className="ct-rings">
-          <svg viewBox="0 0 420 420" fill="none">
-            <g className="ct-r1">
-              <circle cx="210" cy="210" r="185" stroke="rgba(2,54,89,0.12)" strokeWidth="1.2" strokeDasharray="10 12" />
-            </g>
-            <g className="ct-r2">
-              <circle cx="210" cy="210" r="128" stroke="rgba(2,54,89,0.09)" strokeWidth="1" strokeDasharray="6 10" />
-            </g>
-          </svg>
+    <section id="sertifikat" className="py-16 border-t border-slate-200 dark:border-gh-border">
+      <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div className="space-y-1.5">
+          <p className="font-mono text-xs text-gh-blue">{t('cert.eyebrow')}</p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-[#e6edf3] tracking-tight">
+            {t('cert.title')}
+          </h2>
         </div>
-      </div>
-      <div className="wrap">
-        <Reveal className="pHead">
-          <div>
-            <span className="tag">Sertifikat</span>
-            <h2 className="h">Sertifikasi &amp; pencapaian</h2>
-          </div>
-          <div className="filters" id="certFilters" ref={filtersRef}>
-            <span className="filterPill" id="certFilterPill" ref={pillRef} aria-hidden="true" />
-            {categories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                data-c={category}
-                className={category === active ? 'on' : ''}
-                onClick={() => setActive(category)}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-        </Reveal>
-        <div className="cGrid" id="cGrid" ref={gridRef}>
-          {certificates.map((cert, i) => {
-            const category = cert.category || 'Lainnya';
-            return (
-              <Reveal
-                as="article"
-                key={i}
-                className="certCard"
-                variant="zoom"
-                delay={(i % 3) * 80}
-                data-c={category}
-                data-idx={i}
-                tabIndex={0}
-                role="button"
-                aria-label={`Lihat sertifikat ${cert.title}`}
-                onClick={() => openCard(i)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    openCard(i);
-                  }
-                }}
-              >
-                <div className="im">
-                  <CertThumb cert={cert} index={i} />
-                </div>
-                <div className="ov">
-                  <h3>{cert.title}</h3>
-                  <span>
-                    {cert.issuer}
-                    {cert.date ? ` • ${cert.date}` : ''}
+
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+          {categoryValues.map((category) => (
+            <button
+              key={category}
+              type="button"
+              onClick={() => setActive(category)}
+              className={
+                active === category
+                  ? 'px-3.5 py-1.5 rounded-lg bg-gh-blue text-white font-medium transition-all hover:bg-blue-500 active:scale-95'
+                  : 'px-3.5 py-1.5 rounded-lg bg-white dark:bg-gh-surface text-slate-600 dark:text-[#8b949e] border border-slate-200 dark:border-gh-border hover:border-gh-blue hover:-translate-y-0.5 active:scale-95 transition-all'
+              }
+            >
+              {categoryText(category)}
+            </button>
+          ))}
+        </div>
+      </Reveal>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {filtered.map((cert, i) => {
+          const category = cert.category || 'Other';
+          const style = CATEGORY_STYLES[category] || DEFAULT_STYLE;
+          const index = certificates.indexOf(cert);
+          return (
+            <Reveal
+              as="article"
+              key={cert.title}
+              className={`spotlight group cursor-pointer bg-white dark:bg-gh-surface border border-slate-200 dark:border-gh-border hover:-translate-y-0.5 rounded-2xl p-6 flex flex-col justify-between gap-5 transition-all duration-200 ${style.hover}`}
+              delay={i * 80}
+              tabIndex={0}
+              role="button"
+              aria-label={`${t('cert.viewAria')} ${cert.title}`}
+              onClick={() => onOpen(index, 'next')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onOpen(index, 'next');
+                }
+              }}
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`font-mono text-[11px] px-2.5 py-0.5 rounded-full border ${style.badge}`}
+                  >
+                    {category === 'Other' ? t('filter.other') : catLabel(category)}
+                  </span>
+                  <span className="font-mono text-xs text-slate-500 dark:text-[#8b949e]">
+                    {cert.date || ''}
                   </span>
                 </div>
-              </Reveal>
-            );
-          })}
-        </div>
+                <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-[#e6edf3]">
+                  {cert.title}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-[#8b949e]">{cert.issuer}</p>
+              </div>
+              <div className="pt-4 border-t border-slate-200 dark:border-gh-border cert-footer flex items-center justify-between font-mono text-xs text-gh-green">
+                <span>{t('cert.verified')}</span>
+                <span className="text-slate-500 dark:text-[#8b949e]">
+                  {cert.issuerShort || cert.issuer}
+                </span>
+              </div>
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );

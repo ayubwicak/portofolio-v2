@@ -1,19 +1,30 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="dark scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Portofolio pribadi Web Developer: proyek GitHub, sertifikasi, keahlian, pengalaman kerja, dan kontak profesional." />
-    <meta property="og:title" content="Portofolio — Web Developer" />
-    <meta property="og:description" content="Kumpulan proyek GitHub, sertifikasi, pengalaman, dan keahlian pengembangan web modern." />
+    <meta name="description" content="Portofolio pribadi Software Developer: proyek GitHub, sertifikasi, keahlian, pengalaman kerja, dan kontak profesional." />
+    <meta property="og:title" content="Ayub Wicaksono — Software Developer" />
+    <meta property="og:description" content="Kumpulan proyek GitHub, sertifikasi, pengalaman, dan keahlian pengembangan perangkat lunak." />
     <meta property="og:type" content="website" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23023659'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='34'%3EP%3C/text%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230d1117'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2358a6ff' font-family='monospace' font-weight='700' font-size='28'%3EAW%3C/text%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
-    <title>Portofolio — Web Developer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <title>Ayub Wicaksono — Software Developer</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var isDark = saved ? saved === 'dark' : true;
+          document.documentElement.classList.toggle('dark', isDark);
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
   </head>
-  <body>
+  <body class="bg-slate-50 dark:bg-gh-bg text-slate-800 dark:text-[#e6edf3] font-sans antialiased selection:bg-gh-blue/25 selection:text-gh-blue min-h-screen flex flex-col pb-9 bg-code-grid transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

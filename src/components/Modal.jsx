@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
-import { DATA } from '../data';
 import { Icon, LANG_COLORS } from '../shared';
+import { useCategoryLabel, useData, useLang } from '../i18n';
 import CertThumb from './CertThumb';
 
-const projects = Array.isArray(DATA.projects) ? DATA.projects : [];
-const certificates = Array.isArray(DATA.certificates) ? DATA.certificates : [];
+const PILL =
+  'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-gh-bg border border-slate-200 dark:border-gh-border font-mono text-[11px] text-slate-600 dark:text-[#8b949e]';
 
 export default function Modal({ modal, onClose, onNavigate }) {
+  const { t } = useLang();
+  const DATA = useData();
+  const catLabel = useCategoryLabel();
+  const projects = Array.isArray(DATA.projects) ? DATA.projects : [];
+  const certificates = Array.isArray(DATA.certificates) ? DATA.certificates : [];
   const [zoomed, setZoomed] = useState(false);
   const open = Boolean(modal);
 
@@ -32,7 +37,6 @@ export default function Modal({ modal, onClose, onNavigate }) {
     if (open) document.getElementById('mx')?.focus();
   }, [open]);
 
-  /* Kunci scroll halaman saat modal terbuka */
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
@@ -49,90 +53,104 @@ export default function Modal({ modal, onClose, onNavigate }) {
     const idx = ((modal.index % total) + total) % total;
     const p = projects[idx];
     const lang = p.lang || 'Lainnya';
-    const color = LANG_COLORS[lang] || '#023659';
+    const color = LANG_COLORS[lang] || '#58a6ff';
     const repoHref = p.github || p.repoUrl || '#';
     const demoHref = p.live || p.demoUrl || '';
     const caseItems = [
-      ['Latar belakang', p.problem],
-      ['Proses pengerjaan', p.process],
-      ['Peran saya', p.role],
-      ['Hasil akhir', p.result],
+      [t('modal.background'), p.problem],
+      [t('modal.process'), p.process],
+      [t('modal.role'), p.role],
+      [t('modal.result'), p.result],
     ].filter((item) => item[1]);
 
     content = (
-      <div className="mb">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-          <div
-            className="ghIconWrap"
-            style={{ background: '#023659', color: '#fff', borderColor: '#023659' }}
-          >
-            <Icon name="github" />
+      <div>
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 shrink-0 rounded-xl bg-gh-blue/10 border border-gh-blue/30 text-gh-blue flex items-center justify-center">
+            <Icon name="github" className="w-5 h-5" />
           </div>
-          <div className="modalHead">
-            <span className="tag" style={{ margin: '0 0 4px' }}>Repositori GitHub</span>
-            <h3 className="ghDetailTitle" style={{ margin: 0 }}>{p.name}</h3>
+          <div className="min-w-0">
+            <span className="font-mono text-[11px] text-gh-blue">{t('modal.repo')}</span>
+            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-[#e6edf3] break-words">
+              {p.name}
+            </h3>
           </div>
         </div>
-        <div className="modalMeta">
-          <span className="pill">
+
+        <div className="flex flex-wrap gap-2 mb-4">
+          <span className={PILL}>
             <i
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: '50%',
-                background: color,
-                display: 'inline-block',
-              }}
-            />{' '}
+              className="w-2 h-2 rounded-full inline-block"
+              style={{ background: color }}
+            />
             {lang}
           </span>
-          <span className="pill">
-            <Icon name="star" /> {Number(p.stars || 0)} Stars
+          <span className={PILL}>
+            <Icon name="star" className="w-3 h-3" /> {Number(p.stars || 0)} Stars
           </span>
-          <span className="pill">
-            <Icon name="fork" /> {Number(p.forks || 0)} Forks
+          <span className={PILL}>
+            <Icon name="fork" className="w-3 h-3" /> {Number(p.forks || 0)} Forks
           </span>
         </div>
-        <p className="m" style={{ color: '#333c48', lineHeight: 1.8 }}>
-          {p.desc || 'Repositori proyek open-source di GitHub.'}
+
+        <p className="text-sm text-slate-600 dark:text-[#c9d1d9] leading-relaxed">
+          {p.desc || t('modal.emptyDesc')}
         </p>
+
         {caseItems.length > 0 && (
-          <div className="caseGrid">
-            {caseItems.map(([label, value], i) => (
-              <div className="caseItem" key={i}>
-                <b>{label}</b>
-                <p>{value}</p>
+          <div className="grid sm:grid-cols-2 gap-3 mt-4">
+            {caseItems.map(([label, value]) => (
+              <div
+                key={label}
+                className="rounded-xl border border-slate-200 dark:border-gh-border bg-slate-50 dark:bg-gh-bg p-3"
+              >
+                <b className="block font-mono text-[11px] text-gh-blue mb-1">{label}</b>
+                <p className="text-xs text-slate-600 dark:text-[#8b949e] leading-relaxed">
+                  {value}
+                </p>
               </div>
             ))}
           </div>
         )}
-        <div className="modalActions">
+
+        <div className="flex flex-wrap gap-2 mt-5">
           <a
-            className="btn btnDark btnSm"
             href={repoHref}
             target="_blank"
             rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-xs font-medium text-white bg-gh-blue hover:bg-blue-500 transition-colors"
           >
-            Buka di GitHub ↗
+            {t('modal.openGithub')}
           </a>
           {demoHref && (
             <a
-              className="btn btnOutlineDark btnSm"
               href={demoHref}
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-xs font-medium text-slate-700 dark:text-[#e6edf3] bg-white dark:bg-gh-bg border border-slate-300 dark:border-gh-border hover:border-gh-blue transition-colors"
             >
-              Live Demo ↗
+              {t('modal.liveDemo')}
             </a>
           )}
         </div>
-        <div className="modalNav">
-          <button type="button" onClick={() => onNavigate(idx - 1, 'prev')}>
-            ← Sebelumnya
+
+        <div className="flex items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-200 dark:border-gh-border font-mono text-xs">
+          <button
+            type="button"
+            onClick={() => onNavigate(idx - 1, 'prev')}
+            className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-gh-border hover:border-gh-blue transition-colors"
+          >
+            {t('modal.prev')}
           </button>
-          <span>{idx + 1} / {total}</span>
-          <button type="button" onClick={() => onNavigate(idx + 1, 'next')}>
-            Berikutnya →
+          <span className="text-slate-500 dark:text-[#8b949e]">
+            {idx + 1} / {total}
+          </span>
+          <button
+            type="button"
+            onClick={() => onNavigate(idx + 1, 'next')}
+            className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-gh-border hover:border-gh-blue transition-colors"
+          >
+            {t('modal.next')}
           </button>
         </div>
       </div>
@@ -147,59 +165,81 @@ export default function Modal({ modal, onClose, onNavigate }) {
     content = (
       <>
         <div
-          className={`mi${zoomed ? ' zoomed' : ''}${c.portrait ? ' portrait' : ''}`}
-          id="certZoomBox"
-          title="Klik untuk memperbesar atau memperkecil"
+          className={`relative rounded-xl border border-slate-200 dark:border-gh-border bg-slate-100 dark:bg-gh-bg overflow-auto cursor-zoom-in ${
+            zoomed ? 'max-h-[75vh]' : 'max-h-[55vh]'
+          }`}
+          title={t('modal.zoomHint')}
           onClick={() => setZoomed((z) => !z)}
         >
-          <div className="zoomTarget">
-            <CertThumb cert={c} index={idx} showImage />
-          </div>
-          <span className="zoomBadge" id="zoomBadge">
-            {zoomed ? 'Klik untuk Zoom Out' : 'Klik untuk Zoom In'}
+          <CertThumb cert={c} index={idx} showImage />
+          <span className="sticky bottom-2 left-1/2 -translate-x-1/2 inline-block px-2.5 py-1 rounded-full bg-slate-900/80 text-white font-mono text-[10px]">
+            {zoomed ? t('modal.zoomOut') : t('modal.zoomIn')}
           </span>
         </div>
-        <div className="mb">
-          <span className="tag">{c.category || 'Sertifikat'}</span>
-          <h3>{c.title}</h3>
-          <div className="modalMeta">
-            <span className="pill">{c.issuerLabel || 'Penerbit'}: {c.issuerShort || c.issuer}</span>
-            {c.date && <span className="pill">Tahun: {c.date}</span>}
-            {c.project && <span className="pill">Proyek: {c.projectShort || c.project}</span>}
-            {c.validUntil && <span className="pill">Berlaku hingga: {c.validUntil}</span>}
-            {c.credentialId && <span className="pill">ID: {c.credentialId}</span>}
+
+        <div className="mt-5">
+          <span className="font-mono text-[11px] text-gh-blue">
+            {c.category ? catLabel(c.category) : t('cert.fallback')}
+          </span>
+          <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-[#e6edf3] mt-1">
+            {c.title}
+          </h3>
+          <div className="flex flex-wrap gap-2 mt-3">
+            <span className={PILL}>
+              {c.issuerLabel || t('modal.issuer')}: {c.issuerShort || c.issuer}
+            </span>
+            {c.date && <span className={PILL}>{t('modal.year')}: {c.date}</span>}
+            {c.project && (
+              <span className={PILL}>{t('modal.project')}: {c.projectShort || c.project}</span>
+            )}
+            {c.validUntil && (
+              <span className={PILL}>{t('modal.validUntil')}: {c.validUntil}</span>
+            )}
+            {c.credentialId && <span className={PILL}>ID: {c.credentialId}</span>}
           </div>
-          {(c.credentialUrl || c.link) && (
-            <div className="modalActions">
+
+          <div className="flex flex-wrap gap-2 mt-5">
+            {(c.credentialUrl || c.link) && (
               <a
-                className="btn btnDark btnSm"
                 href={c.credentialUrl || c.link}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-xs font-medium text-white bg-gh-blue hover:bg-blue-500 transition-colors"
               >
-                Verifikasi Sertifikat ↗
+                {t('modal.verify')}
               </a>
-            </div>
-          )}
-          {c.projectUrl && (
-            <div className="modalActions">
+            )}
+            {c.projectUrl && (
               <a
-                className="btn btnDark btnSm"
                 href={c.projectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-xs font-medium text-slate-700 dark:text-[#e6edf3] bg-white dark:bg-gh-bg border border-slate-300 dark:border-gh-border hover:border-gh-blue transition-colors"
               >
-                Lihat Proyek ↗
+                {t('modal.viewProject')}
               </a>
-            </div>
-          )}
-          <div className="modalNav">
-            <button type="button" disabled={total <= 1} onClick={() => onNavigate(idx - 1, 'prev')}>
-              ← Sebelumnya
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-200 dark:border-gh-border font-mono text-xs">
+            <button
+              type="button"
+              disabled={total <= 1}
+              onClick={() => onNavigate(idx - 1, 'prev')}
+              className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-gh-border hover:border-gh-blue transition-colors disabled:opacity-40"
+            >
+              {t('modal.prev')}
             </button>
-            <span>{idx + 1} / {total}</span>
-            <button type="button" disabled={total <= 1} onClick={() => onNavigate(idx + 1, 'next')}>
-              Berikutnya →
+            <span className="text-slate-500 dark:text-[#8b949e]">
+              {idx + 1} / {total}
+            </span>
+            <button
+              type="button"
+              disabled={total <= 1}
+              onClick={() => onNavigate(idx + 1, 'next')}
+              className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-gh-border hover:border-gh-blue transition-colors disabled:opacity-40"
+            >
+              {t('modal.next')}
             </button>
           </div>
         </div>
@@ -212,21 +252,28 @@ export default function Modal({ modal, onClose, onNavigate }) {
       id="modal"
       role="dialog"
       aria-modal="true"
-      aria-label="Detail portofolio"
-      className={open ? 'open' : ''}
+      aria-label={t('modal.aria')}
+      className={`fixed inset-0 z-[60] items-center justify-center p-4 bg-black/70 backdrop-blur-sm ${
+        open ? 'flex' : 'hidden'
+      }`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="box">
-        <button id="mx" type="button" aria-label="Tutup" onClick={onClose}>
+      <div
+        key={open ? 'open' : 'closed'}
+        className="animate-modal-in relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-gh-surface border border-slate-200 dark:border-gh-border shadow-2xl p-6 sm:p-7"
+      >
+        <button
+          id="mx"
+          type="button"
+          aria-label={t('modal.close')}
+          onClick={onClose}
+          className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-[#8b949e] bg-slate-100 dark:bg-gh-bg border border-slate-200 dark:border-gh-border hover:text-gh-blue hover:border-gh-blue transition-colors"
+        >
           ✕
         </button>
-        <div id="mc">
-          <div className={`modalInner${modal?.dir === 'prev' ? ' fromPrev' : ''}`}>
-            {content}
-          </div>
-        </div>
+        <div className="pr-10">{content}</div>
       </div>
     </div>
   );
