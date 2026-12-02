@@ -319,8 +319,9 @@ html:not(.dark) .spotlight::after {
   height: 360px;
   border-radius: 9999px;
   filter: blur(90px);
-  opacity: 0.16;
-  animation: auroraFloat 15s ease-in-out infinite;
+  opacity: 0;
+  animation: auroraReveal 2s cubic-bezier(0.22, 1, 0.36, 1) both,
+    auroraFloat 15s ease-in-out infinite;
   pointer-events: none;
 }
 .hero-aurora--blue {
@@ -340,6 +341,18 @@ html:not(.dark) .spotlight::after {
 }
 .dark .hero-aurora--purple {
   opacity: 0.18;
+}
+
+/* Keyframe: awal muncul (dari kecil & transparan) hingga ukuran & opacity final */
+@keyframes auroraReveal {
+  from {
+    transform: scale(0.8);
+    opacity: 0.08;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0.16;
+  }
 }
 
 /* ==========================================================================
