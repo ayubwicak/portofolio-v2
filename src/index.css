@@ -320,7 +320,9 @@ html:not(.dark) .spotlight::after {
   border-radius: 9999px;
   filter: blur(90px);
   opacity: 0;
-  animation: auroraReveal 2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Animasi awal: muncul dengan efek tidal dari tengah ke luar */
+  animation: auroraTidal 2s cubic-bezier(0.22, 1, 0.36, 1) both,
+    auroraFloat 0s;
   pointer-events: none;
 }
 .hero-aurora--blue {
@@ -363,6 +365,20 @@ html:not(.dark) .spotlight::after {
   to {
     transform: scale(1.8);
     opacity: 0;
+  }
+}
+
+/* Keyframe: muncul dari awal dengan pola tidal (menyebar dari tengah ke sisi) */
+@keyframes auroraTidal {
+  from {
+    transform: scale(0.8) translate(-50%, -50%);
+    opacity: 0.08;
+    filter: blur(90px);
+  }
+  to {
+    transform: scale(1) translate(-50%, -50%);
+    opacity: 0.16;
+    filter: blur(90px);
   }
 }
 
