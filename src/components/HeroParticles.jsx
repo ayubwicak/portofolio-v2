@@ -13,13 +13,30 @@ export default function HeroParticles() {
 
   // Atur posisi awal di tengah-layar (bukan 0,0)
   const initDefaultPosition = () => {
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (rect) {
-      canvasWidthRef.current = Math.max(1, rect.width);
-      canvasHeightRef.current = Math.max(1, rect.height);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    // Gunakan offsetWidth/offsetHeight agar tidak terpengaruh transform/opacity
+    const rect = canvas.getBoundingClientRect();
+    const parentRect = canvas.parentElement?.getBoundingClientRect();
+    console.log('DEBUG initDefaultPosition:', {
+      canvasWidth: rect.width,
+      canvasHeight: rect.height,
+      parentWidth: parentRect ? parentRect.width : 'no parent',
+      parentHeight: parentRect ? parentRect.height : 'no parent',
+      windowWidth: window.innerWidth,
+      windowHeight: window.innerHeight,
+      readyState: document.readyState,
+      canvasStyle: canvas.style,
+    });
+    if (rect.width > 0 && rect.height > 0) {
+      canvasWidthRef.current = rect.width;
+      canvasHeightRef.current = rect.height;
+    } else if (parentRect && parentRect.width > 0 && parentRect.height > 0) {
+      canvasWidthRef.current = parentRect.width;
+      canvasHeightRef.current = parentRect.height;
     } else {
-      canvasWidthRef.current = window.innerWidth || 1;
-      canvasHeightRef.current = window.innerHeight || 1;
+      canvasWidthRef.current = window.innerWidth;
+      canvasHeightRef.current = window.innerHeight;
     }
   };
 
@@ -30,6 +47,10 @@ export default function HeroParticles() {
     if (!ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // 1. Posisi awal dulu (tanpa build partikel)
+    initDefaultPosition();
+
     let width = canvasWidthRef.current;
     let height = canvasHeightRef.current;
     let particles = [];
@@ -41,6 +62,7 @@ export default function HeroParticles() {
       const rect = canvas.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
+      console.log('DEBUG build:', { width, height });
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -72,10 +94,8 @@ export default function HeroParticles() {
       if (w < 1 || h < 1) return;
       ctx.clearRect(0, 0, w, h);
 
-      // Jarak koneksi yang pendek agar bulir terlihat natural
       const linkDist = width < 640 ? Math.max(24, Math.round(width * 0.10)) : Math.max(32, Math.round(width * 0.08));
 
-      // Radius kecil, jangkauan kursor juga pendek
       const cursorRadius = width < 640 ? 110 : 140;
       const cursorForce = 0.00012;
 
@@ -83,7 +103,6 @@ export default function HeroParticles() {
         const p = particles[i];
 
         if (animate) {
-          // Pointer follow: sangat sedikit, jangkauan pendek
           const dx = pointer.x - p.x;
           const dy = pointer.y - p.y;
           const dist2 = dx * dx + dy * dy;
@@ -112,7 +131,6 @@ export default function HeroParticles() {
         ctx.fill();
       }
 
-      // Garis koneksi dengan jarak pendek
       for (let i = 0; i < particles.length; i++) {
         const a = particles[i];
         for (let j = i + 1; j < particles.length; j++) {
@@ -131,7 +149,6 @@ export default function HeroParticles() {
         }
       }
 
-      // Jejak kursor dengan jangkauan pendek
       if (pointer.active) {
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
