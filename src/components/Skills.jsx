@@ -1,127 +1,128 @@
-import { useEffect, useRef } from 'react';
-import { DATA } from '../data';
-import { usePrefersReducedMotion } from '../shared';
+import { useData, useLang } from '../i18n';
 import Reveal from './Reveal';
 
-const projects = Array.isArray(DATA.projects) ? DATA.projects : [];
-const groups = Array.isArray(DATA.skillGroups) ? DATA.skillGroups : [];
+const GROUP_STYLES = [
+  {
+    title: 'text-gh-blue',
+    hover: 'hover:border-gh-blue/50',
+    chip: 'hover:border-gh-blue hover:text-gh-blue',
+  },
+  {
+    title: 'text-gh-green',
+    hover: 'hover:border-gh-green/50',
+    chip: 'hover:border-gh-green hover:text-gh-green',
+  },
+  {
+    title: 'text-gh-yellow',
+    hover: 'hover:border-gh-yellow/50',
+    chip: 'hover:border-gh-yellow hover:text-gh-yellow',
+  },
+  {
+    title: 'text-gh-green',
+    hover: 'hover:border-gh-green/50',
+    chip: 'hover:border-gh-green hover:text-gh-green',
+  },
+  {
+    title: 'text-gh-purple',
+    hover: 'hover:border-gh-purple/50',
+    chip: 'hover:border-gh-purple hover:text-gh-purple',
+  },
+  {
+    title: 'text-gh-blue',
+    hover: 'hover:border-gh-blue/50',
+    chip: 'hover:border-gh-blue hover:text-gh-blue',
+  },
+];
 
 export default function Skills({ onOpen }) {
-  const reduce = usePrefersReducedMotion();
-  const layerRef = useRef(null);
+  const { t } = useLang();
+  const DATA = useData();
+  const projects = Array.isArray(DATA.projects) ? DATA.projects : [];
+  const groups = Array.isArray(DATA.skillGroups) ? DATA.skillGroups : [];
 
-  useEffect(() => {
-    if (reduce) return;
-    const section = document.getElementById('skills');
-    const layer = layerRef.current;
-    if (!section || !layer) return;
-
-    const onMove = (e) => {
-      const r = section.getBoundingClientRect();
-      const mx = ((e.clientX - r.left) / r.width - 0.5) * -14;
-      const my = ((e.clientY - r.top) / r.height - 0.5) * -10;
-      layer.style.setProperty('--sx', mx.toFixed(1) + 'px');
-      layer.style.setProperty('--sy', my.toFixed(1) + 'px');
-    };
-    const onLeave = () => {
-      layer.style.setProperty('--sx', '0px');
-      layer.style.setProperty('--sy', '0px');
-    };
-    section.addEventListener('pointermove', onMove);
-    section.addEventListener('pointerleave', onLeave);
-    return () => {
-      section.removeEventListener('pointermove', onMove);
-      section.removeEventListener('pointerleave', onLeave);
-    };
-  }, [reduce]);
-
-  const onChipClick = (e) => {
-    const chip = e.currentTarget;
-    chip.classList.remove('activeChip');
-    void chip.offsetWidth;
-    chip.classList.add('activeChip');
-    clearTimeout(chip._t);
-    chip._t = setTimeout(() => chip.classList.remove('activeChip'), 900);
-  };
-
-  /* Nama proyek yang cocok dengan data proyek menjadi tautan: gulir ke Proyek
-     lalu buka modal proyek terkait. Nama yang tidak ditemukan tetap teks biasa. */
   const openUsed = (entry) => {
-    document
-      .getElementById('portfolio')
-      ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     const index = projects.findIndex((p) => p.name === entry.repo);
-    if (index >= 0 && typeof onOpen === 'function') onOpen(index, 'next');
+    if (index < 0) return;
+    document.getElementById('proyek')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    onOpen(index, 'next');
   };
 
   return (
-    <section id="skills">
-      <div className="bg-fx fx-skills" aria-hidden="true">
-        <div className="sk-layer" id="skLayer" ref={layerRef}>
-          <span className="sk-plus p1">+</span>
-          <span className="sk-plus p2">+</span>
-          <span className="sk-plus p3">+</span>
-          <span className="sk-plus p4">+</span>
-          <span className="sk-line l1" />
-          <span className="sk-line l2" />
-          <span className="sk-line l3" />
-        </div>
-      </div>
-      <div className="wrap skills">
-        <Reveal as="header" className="skillHead">
-          <span className="tag">Keahlian</span>
-          <h2 className="h" id="sTitle">{DATA.skillsTitle}</h2>
-          <p className="m" id="sText">{DATA.skillsText}</p>
-        </Reveal>
-        <div className="skillGrid" id="skillGrid">
-          {groups.map((group, i) => (
+    <section id="keahlian" className="py-16 border-t border-slate-200 dark:border-gh-border">
+      <Reveal className="mb-10 space-y-2 max-w-2xl">
+        <p className="font-mono text-xs text-gh-blue">{t('skills.eyebrow')}</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-[#e6edf3] tracking-tight">
+          {DATA.skillsTitle}
+        </h2>
+        <p className="text-sm text-slate-600 dark:text-[#8b949e] leading-relaxed">
+          {DATA.skillsText}
+        </p>
+      </Reveal>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {groups.map((group, i) => {
+          const style = GROUP_STYLES[i % GROUP_STYLES.length];
+          return (
             <Reveal
               as="article"
-              key={i}
-              className="skillCard"
-              variant="zoom"
-              delay={(i % 3) * 70}
+              key={group.title}
+              className={`spotlight bg-white dark:bg-gh-surface border border-slate-200 dark:border-gh-border rounded-2xl p-6 flex flex-col justify-between gap-5 transition-all ${style.hover}`}
+              delay={(i % 3) * 60}
             >
-              <h3 className="skillCardTitle">{group.title}</h3>
-              <div className="chips skillChips">
-                {(group.chips || []).map((chip, j) => (
-                  <button key={j} type="button" className="chipBtn" onClick={onChipClick}>
-                    {chip}
-                  </button>
-                ))}
+              <div className="space-y-3.5">
+                <h3 className={`font-mono text-sm font-semibold ${style.title}`}>{group.title}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {(group.chips || []).map((chip, j) => (
+                    <span
+                      key={j}
+                      className={`px-2.5 py-1 rounded-md font-mono text-xs bg-slate-100 dark:bg-gh-bg border border-slate-200 dark:border-gh-border transition-all hover:-translate-y-0.5 active:scale-95 ${style.chip}`}
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <p className="skillUsed">
-                <span className="skillUsedLabel">Dipakai di:</span>{' '}
+              <p className="pt-3 border-t border-slate-200 dark:border-gh-border font-mono text-[11px] text-slate-500 dark:text-[#8b949e]">
+                <span>{t('skills.usedIn')}</span>
                 {(group.usedIn || []).map((entry, j) => {
                   const linked = projects.some((p) => p.name === entry.repo);
-                  return linked ? (
-                    <button
-                      key={j}
-                      type="button"
-                      className="projectLink"
-                      onClick={() => openUsed(entry)}
-                    >
-                      {entry.name}
-                    </button>
-                  ) : (
-                    <span key={j} className="projectPlain">{entry.name}</span>
+                  return (
+                    <span key={j}>
+                      {j > 0 && ', '}
+                      {linked ? (
+                        <button
+                          type="button"
+                          onClick={() => openUsed(entry)}
+                          className="hover:text-gh-blue hover:underline"
+                        >
+                          {entry.name}
+                        </button>
+                      ) : (
+                        entry.name
+                      )}
+                    </span>
                   );
                 })}
               </p>
             </Reveal>
+          );
+        })}
+      </div>
+
+      <Reveal
+        className="spotlight mt-5 bg-white dark:bg-gh-surface border border-slate-200 dark:border-gh-border rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 font-mono text-xs"
+        delay={120}
+      >
+        <span className="text-slate-500 dark:text-[#8b949e]">{t('skills.methods')}</span>
+        <div className="flex flex-wrap items-center gap-3 text-slate-800 dark:text-[#e6edf3]">
+          {(DATA.methods || []).map((method, i) => (
+            <span key={method} className="flex items-center gap-3">
+              {i > 0 && <span className="text-slate-400 dark:text-gh-border">•</span>}
+              <span>{method}</span>
+            </span>
           ))}
         </div>
-        <Reveal className="skillMethods" id="tools">
-          <h3 className="sh">Metode kerja</h3>
-          <div className="chips">
-            {(DATA.methods || []).map((method, i) => (
-              <button key={i} type="button" className="chipBtn" onClick={onChipClick}>
-                {method}
-              </button>
-            ))}
-          </div>
-        </Reveal>
-      </div>
+      </Reveal>
     </section>
   );
 }

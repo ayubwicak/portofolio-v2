@@ -1,167 +1,176 @@
-import { useEffect, useRef, useState } from 'react';
-import { DATA } from '../data';
-import { ICON_PATHS, useToast } from '../shared';
+import { useState } from 'react';
+import { Icon, copyText, useToast } from '../shared';
+import { useData, useLang } from '../i18n';
 import Reveal from './Reveal';
 
-const contacts = Array.isArray(DATA.contact) ? DATA.contact : [];
-const emailAddr =
-  DATA.email || contacts.find((c) => c.label.toLowerCase() === 'email')?.value || '';
-const mailtoHref = 'mailto:' + emailAddr;
-
 export default function Contact() {
+  const { t } = useLang();
+  const DATA = useData();
+  const contacts = Array.isArray(DATA.contact) ? DATA.contact : [];
+  const emailAddr =
+    DATA.email || contacts.find((c) => c.label.toLowerCase() === 'email')?.value || '';
+  const github =
+    contacts.find((c) => c.label.toLowerCase() === 'github') || {
+      href: 'https://github.com',
+      value: 'GitHub',
+    };
+  const linkedin =
+    contacts.find((c) => c.label.toLowerCase() === 'linkedin') || {
+      href: 'https://linkedin.com',
+      value: 'LinkedIn',
+    };
   const toast = useToast();
-  const [copied, setCopied] = useState(false);
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const resetTimer = useRef(null);
-  const nameRef = useRef(null);
-  const msgRef = useRef(null);
-  const formRef = useRef(null);
-
-  useEffect(() => () => clearTimeout(resetTimer.current), []);
-
-  /* Fallback untuk browser lama tanpa Clipboard API. */
-  const legacyCopy = () => {
-    const ta = document.createElement('textarea');
-    ta.value = emailAddr;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '0';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(ta);
-    if (!ok) throw new Error('copy failed');
-  };
 
   const copyEmail = async () => {
-    try {
-      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(emailAddr);
-      else legacyCopy();
-      toast('Email berhasil disalin: ' + emailAddr);
-    } catch {
-      try {
-        legacyCopy();
-        toast('Email berhasil disalin: ' + emailAddr);
-      } catch {
-        toast('Email: ' + emailAddr);
-      }
-    }
-    setError('');
-    setCopied(true);
-    clearTimeout(resetTimer.current);
-    resetTimer.current = setTimeout(() => setCopied(false), 2000);
+    const ok = await copyText(emailAddr);
+    toast(
+      ok
+        ? `${t('contact.copyPlain')} ${emailAddr} ${t('contact.copyOk')}`
+        : `${t('contact.copyPlain')}: ${emailAddr}`
+    );
   };
 
   const send = (e) => {
     e.preventDefault();
-    const nameVal = nameRef.current?.value.trim() || '';
-    const msgVal = msgRef.current?.value.trim() || '';
+    const nameVal = name.trim();
+    const msgVal = message.trim();
     if (!nameVal || !msgVal) {
       setError(
         !nameVal && !msgVal
-          ? 'Isi nama dan pesan terlebih dahulu.'
+          ? t('contact.errorBoth')
           : !nameVal
-            ? 'Isi nama terlebih dahulu.'
-            : 'Isi pesan terlebih dahulu.'
+            ? t('contact.errorName')
+            : t('contact.errorMessage')
       );
-      const form = formRef.current;
-      if (form) {
-        form.classList.remove('shake');
-        void form.offsetWidth;
-        form.classList.add('shake');
-      }
       return;
     }
     setError('');
-    const subject = 'Pesan dari portofolio: ' + nameVal;
-    const href =
-      mailtoHref +
-      '?subject=' +
-      encodeURIComponent(subject) +
-      '&body=' +
-      encodeURIComponent(msgVal);
-    toast('Membuka aplikasi email…');
-    window.location.href = href;
+    const subject = `${t('contact.mailSubject')} ${nameVal}`;
+    const body = `${t('contact.mailGreeting')}\n\n${t('contact.mailName')}: ${nameVal}\n\n${msgVal}`;
+    toast(t('contact.toastOpening'));
+    window.location.href = `mailto:${emailAddr}?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(body)}`;
   };
 
   return (
-    <section id="contact">
-      <div className="wrap ct">
-        <Reveal variant="left">
-          <span className="tag">Kontak</span>
-          <h2 className="h">Hubungi saya</h2>
-          <p className="m" style={{ marginTop: 14 }}>
-            Terbuka untuk proyek lepas, kolaborasi produk digital, maupun peluang kerja penuh waktu.
-          </p>
-          <div className="ico" id="cList">
-            {contacts.map((c, i) => {
-              const key = c.label.toLowerCase();
-              const path = ICON_PATHS[key] || ICON_PATHS.link;
-              const external = !c.href.startsWith('mailto:');
-              return (
-                <a
-                  key={i}
-                  data-tip={c.label}
-                  href={c.href}
-                  aria-label={c.ariaLabel || c.label}
-                  title={c.title || c.label}
-                  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={path} fill="currentColor" />
-                  </svg>
-                </a>
-              );
-            })}
+    <section id="kontak" className="py-16 border-t border-slate-200 dark:border-gh-border">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <Reveal className="lg:col-span-5 space-y-6">
+          <div className="space-y-2">
+            <p className="font-mono text-xs text-gh-blue">{t('contact.eyebrow')}</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-[#e6edf3] tracking-tight">
+              {t('contact.title')}
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-[#8b949e] leading-relaxed">
+              {t('contact.lead')}
+            </p>
           </div>
-          <div className="contactActions">
-            <button
-              id="copyEmail"
-              className={`btn btnDark${copied ? ' copied' : ''}`}
-              type="button"
-              onClick={copyEmail}
-            >
-              <svg className="copyIco" id="copyIco" viewBox="0 0 24 24" aria-hidden="true">
-                {copied ? (
-                  <polyline points="20 6 9 17 4 12" />
-                ) : (
-                  <>
-                    <rect x="9" y="9" width="13" height="13" rx="2" />
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                  </>
-                )}
-              </svg>
-              <span id="copyLbl" aria-live="polite">
-                {copied ? 'Tersalin ✓' : 'Salin Email'}
-              </span>
-            </button>
+
+          <div className="spotlight bg-white dark:bg-gh-surface border border-slate-200 dark:border-gh-border rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="font-mono text-[10px] text-slate-400 dark:text-[#8b949e]">
+                  EMAIL
+                </div>
+                <div className="font-mono text-sm text-slate-800 dark:text-[#e6edf3] break-all">
+                  {emailAddr}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={copyEmail}
+                className="shrink-0 px-3 py-1.5 rounded-lg font-mono text-xs bg-slate-100 dark:bg-gh-bg border border-slate-200 dark:border-gh-border hover:border-gh-blue transition-colors"
+              >
+                {t('contact.copyEmail')}
+              </button>
+            </div>
+
+            <div className="pt-3 border-t border-slate-200 dark:border-gh-border grid grid-cols-2 gap-3 font-mono text-xs">
+              <a
+                href={github.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-gh-bg border border-slate-200 dark:border-gh-border hover:border-gh-blue transition-colors"
+              >
+                <Icon name="github" className="w-4 h-4" />
+                GitHub
+              </a>
+              <a
+                href={linkedin.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-gh-bg border border-slate-200 dark:border-gh-border hover:border-gh-blue transition-colors"
+              >
+                <Icon name="linkedin" className="w-4 h-4" />
+                LinkedIn
+              </a>
+            </div>
           </div>
         </Reveal>
-        <Reveal variant="right" id="cForm" delay={100} ref={formRef}>
-          <div className="field">
-            <label htmlFor="n">Nama</label>
-            <input id="n" ref={nameRef} type="text" placeholder="Nama Anda" />
-            <span className="fieldLine" aria-hidden="true" />
-          </div>
-          <div className="field">
-            <label htmlFor="m">Pesan</label>
-            <textarea
-              id="m"
-              ref={msgRef}
-              rows="5"
-              placeholder="Tulis pesan atau kebutuhan proyek Anda..."
-            />
-            <span className="fieldLine" aria-hidden="true" />
-          </div>
-          {error && (
-            <p className="formError" role="alert">
-              {error}
-            </p>
-          )}
-          <button id="send" type="button" className="btn btnDark" onClick={send}>
-            Kirim lewat email <span className="arrSlide" aria-hidden="true">→</span>
-          </button>
+
+        <Reveal
+          className="spotlight lg:col-span-7 bg-white dark:bg-gh-surface border border-slate-200 dark:border-gh-border rounded-2xl p-6 sm:p-7"
+          delay={120}
+        >
+          <form onSubmit={send} className="space-y-4">
+            <div>
+              <label
+                htmlFor="input-nama"
+                className="block font-mono text-xs text-slate-600 dark:text-[#8b949e] mb-1.5"
+              >
+                {t('contact.name')}
+              </label>
+              <input
+                id="input-nama"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={t('contact.namePlaceholder')}
+                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-gh-bg border border-slate-200 dark:border-gh-border text-sm focus:outline-none focus:border-gh-blue transition-colors"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="input-pesan"
+                className="block font-mono text-xs text-slate-600 dark:text-[#8b949e] mb-1.5"
+              >
+                {t('contact.message')}
+              </label>
+              <textarea
+                id="input-pesan"
+                rows="4"
+                required
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder={t('contact.messagePlaceholder')}
+                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-gh-bg border border-slate-200 dark:border-gh-border text-sm focus:outline-none focus:border-gh-blue transition-colors resize-none"
+              />
+            </div>
+
+            {error && (
+              <p className="font-mono text-xs text-rose-500" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              data-magnetic
+              data-ripple
+              className="btn-sheen w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-medium text-white bg-gh-blue hover:bg-blue-500 transition-colors"
+            >
+              <span>{t('contact.send')}</span>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+          </form>
         </Reveal>
       </div>
     </section>
