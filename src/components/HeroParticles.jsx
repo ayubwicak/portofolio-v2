@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useEffect } from 'react';
 import { usePrefersReducedMotion } from '../shared';
 
 const COLORS = ['rgba(88,166,255,', 'rgba(188,140,255,', 'rgba(63,185,80,'];
@@ -7,19 +7,21 @@ const LINE = 'rgba(139,148,158,';
 export default function HeroParticles() {
   const canvasRef = useRef(null);
   const reduce = usePrefersReducedMotion();
-  const canvasWidthRef = useRef(1);
-  const canvasHeightRef = useRef(1);
+  const canvasWidthRef = useRef(0);
+  const canvasHeightRef = useRef(0);
   const particlesRef = useRef([]);
 
-  // Atur posisi awal di tengah-layar (bukan 0,0)
+  // Atur posisi awal di tengah-layar (bukan 0,0) - fallback kuat
   const initDefaultPosition = () => {
     const rect = canvasRef.current?.getBoundingClientRect();
+    // Jika rect.width/height === 0 (biasanya di produk saat CSS belum selesai load),
+    // langsung gunakan window.innerHeight sebagai fallback segera, jangan menunggu render selanjutnya
     if (rect) {
-      canvasWidthRef.current = Math.max(1, rect.width);
-      canvasHeightRef.current = Math.max(1, rect.height);
+      canvasWidthRef.current = rect.width > 0 ? Math.max(1, rect.width) : window.innerWidth;
+      canvasHeightRef.current = rect.height > 0 ? Math.max(1, rect.height) : window.innerHeight;
     } else {
-      canvasWidthRef.current = window.innerWidth || 1;
-      canvasHeightRef.current = window.innerHeight || 1;
+      canvasWidthRef.current = window.innerWidth;
+      canvasHeightRef.current = window.innerHeight;
     }
   };
 
@@ -37,10 +39,16 @@ export default function HeroParticles() {
     let inView = true;
     const pointer = { x: -9999, y: -9999, active: false };
 
+    // Inisialisasi ukuran dengan fallback yang kuat agar tidak pernah 0x0
+    initDefaultPosition();
+
     const build = () => {
       const rect = canvas.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
+      // Fallback ganda: kalau tetap 0 (sangat jarang di produk), gunakan window
+      if (width < 1) width = window.innerWidth;
+      if (height < 1) height = window.innerHeight;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -172,6 +180,23 @@ export default function HeroParticles() {
       if (frame || reduce || !inView || document.hidden) return;
       frame = requestAnimationFrame(loop);
     };
+
+    // ResizeObserver: koreksi ukuran saat window resize atau komponen baru muncul
+    useEffect(() => {
+      const ro = new ResizeObserver((entries) => {
+        if (entries[0]) {
+          const { width, height } = entries[0].contentRect;
+          canvasWidthRef.current = width > 0 ? Math.max(1, width) : window.innerWidth;
+          canvasHeightRef.current = height > 0 ? Math.max(1, height) : window.innerHeight;
+          initDefaultPosition();
+          build();
+          if (reduce) draw(false);
+          else start();
+        }
+      });
+      ro.observe(canvas);
+      return () => ro.disconnect();
+    }, []);
 
     const onResize = () => {
       initDefaultPosition();
