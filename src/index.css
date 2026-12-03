@@ -321,8 +321,7 @@ html:not(.dark) .spotlight::after {
   filter: blur(90px);
   opacity: 0;
   /* Animasi awal: muncul dengan efek tidal dari tengah ke luar */
-  animation: auroraTidal 2s cubic-bezier(0.22, 1, 0.36, 1) both,
-    auroraFloat 0s;
+  animation: auroraTidal 2s cubic-bezier(0.22, 1, 0.36, 1) both;
   pointer-events: none;
 }
 .hero-aurora--blue {
