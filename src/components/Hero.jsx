@@ -257,7 +257,7 @@ export default function Hero() {
   return (
     <section
       id="beranda"
-      className="relative isolate w-full overflow-hidden py-14 sm:py-20 lg:py-24"
+      className="relative isolate w-full overflow-hidden py-10 sm:py-20 lg:py-24"
     >
       <div
         aria-hidden="true"
@@ -274,7 +274,7 @@ export default function Hero() {
         <HeroParticles />
       </div>
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-4 sm:gap-10 sm:px-6 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-7 space-y-6">
           <div className="hero-enter flex flex-wrap items-center gap-2.5" style={{ '--hero-delay': '50ms' }}>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gh-green/10 border border-gh-green/30 font-mono text-xs text-emerald-700 dark:text-gh-green">
@@ -289,7 +289,7 @@ export default function Hero() {
           <div className="hero-enter space-y-2" style={{ '--hero-delay': '140ms' }}>
             <h1
               data-text={DATA.name.toUpperCase()}
-              className="glitch-text text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-[#e6edf3] leading-tight"
+              className="glitch-text text-[1.75rem] leading-tight sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-[#e6edf3] break-words"
             >
               {DATA.name.toUpperCase()}
             </h1>
@@ -367,25 +367,25 @@ export default function Hero() {
       </div>
 
       <Reveal
-        className="relative z-10 mx-auto mt-12 w-full max-w-6xl px-4 sm:mt-16 sm:px-6"
+        className="relative z-10 mx-auto mt-8 w-full max-w-6xl px-4 sm:mt-16 sm:px-6"
         delay={120}
       >
         <div className="spotlight rounded-2xl bg-[#0d1117] border border-gh-border shadow-2xl overflow-hidden text-[#e6edf3]">
-          <div className="flex items-center justify-between px-4 py-3 bg-gh-surface border-b border-gh-border">
-            <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-[#ff5f56]" />
-              <span className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
-              <span className="w-3 h-3 rounded-full bg-[#27c93f]" />
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 bg-gh-surface border-b border-gh-border sm:px-4 sm:py-3">
+            <div className="flex shrink-0 items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f56] sm:w-3 sm:h-3" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e] sm:w-3 sm:h-3" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f] sm:w-3 sm:h-3" />
             </div>
 
-            <div className="flex items-center gap-1 font-mono text-xs">
+            <div className="flex min-w-0 items-center gap-1 overflow-x-auto font-mono text-[11px] sm:text-xs">
               <button
                 type="button"
                 onClick={() => setTab('config')}
                 className={
                   tab === 'config'
-                    ? 'px-3 py-1 rounded-md bg-gh-bg text-gh-blue border border-gh-border transition-all active:scale-95'
-                    : 'px-3 py-1 rounded-md text-[#8b949e] hover:text-[#e6edf3] border border-transparent transition-all active:scale-95'
+                    ? 'shrink-0 whitespace-nowrap px-2 py-1 rounded-md bg-gh-bg text-gh-blue border border-gh-border transition-all active:scale-95 sm:px-3'
+                    : 'shrink-0 whitespace-nowrap px-2 py-1 rounded-md text-[#8b949e] hover:text-[#e6edf3] border border-transparent transition-all active:scale-95 sm:px-3'
                 }
               >
                 ayub.config.ts
@@ -395,8 +395,8 @@ export default function Hero() {
                 onClick={() => setTab('terminal')}
                 className={
                   tab === 'terminal'
-                    ? 'px-3 py-1 rounded-md bg-gh-bg text-gh-green border border-gh-border transition-all active:scale-95'
-                    : 'px-3 py-1 rounded-md text-[#8b949e] hover:text-[#e6edf3] border border-transparent transition-all active:scale-95'
+                    ? 'shrink-0 whitespace-nowrap px-2 py-1 rounded-md bg-gh-bg text-gh-green border border-gh-border transition-all active:scale-95 sm:px-3'
+                    : 'shrink-0 whitespace-nowrap px-2 py-1 rounded-md text-[#8b949e] hover:text-[#e6edf3] border border-transparent transition-all active:scale-95 sm:px-3'
                 }
               >
                 bash — terminal
@@ -407,15 +407,15 @@ export default function Hero() {
           <div
             className={`${
               tab === 'config' ? 'block' : 'hidden'
-            } p-4 sm:p-5 font-mono text-xs sm:text-[13px] leading-6 overflow-x-auto`}
+            } p-3 sm:p-5 font-mono text-[11px] sm:text-[13px] leading-6 overflow-x-auto`}
           >
-            <div className="flex gap-4">
-              <div className="select-none text-right text-[#484f58] flex flex-col">
+            <div className="flex gap-3 sm:gap-4">
+              <div className="hidden select-none text-right text-[#484f58] sm:flex sm:flex-col">
                 {CONFIG_LINES.map((_, i) => (
                   <span key={i}>{i + 1}</span>
                 ))}
               </div>
-              <pre className="flex-1 overflow-x-auto code-block">
+              <pre className="min-w-0 flex-1 overflow-x-auto code-block">
                 <code>
                   {CONFIG_LINES.map((line, i) => (
                     <div key={i}>{line}</div>
@@ -438,7 +438,7 @@ export default function Hero() {
           <div
             className={`${
               tab === 'terminal' ? 'flex' : 'hidden'
-            } p-4 sm:p-5 font-mono text-xs sm:text-[13px] flex-col h-[290px]`}
+            } p-3 sm:p-5 font-mono text-[11px] sm:text-[13px] flex-col h-[260px] sm:h-[290px]`}
           >
             <div
               ref={outputRef}

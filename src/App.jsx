@@ -102,7 +102,7 @@ function PortfolioApp() {
           <Certificates onOpen={openCert} />
           <Skills onOpen={openProject} />
           <Resume />
-          <section className="py-10 space-y-6">
+          <section className="py-8 sm:py-10 space-y-6">
             <Testimonials />
             <CTA />
           </section>

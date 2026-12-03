@@ -34,7 +34,7 @@ export default function Certificates({ onOpen }) {
   const categoryText = (value) => (value === ALL ? t('filter.all') : catLabel(value));
 
   return (
-    <section id="sertifikat" className="py-16 border-t border-slate-200 dark:border-gh-border">
+    <section id="sertifikat" className="py-12 sm:py-16 border-t border-slate-200 dark:border-gh-border">
       <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div className="space-y-1.5">
           <p className="font-mono text-xs text-gh-blue">{t('cert.eyebrow')}</p>

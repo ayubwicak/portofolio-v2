@@ -584,49 +584,35 @@ html:not(.dark) .spotlight::after {
    ========================================================================== */
 @media (max-width: 768px) {
   /* --- Tombol scroll-to-top ---
-     Posisi lebih aman di mobile agar tidak menutupi tombol Kirim lewat email */
+     Posisi aman di mobile, tidak menutupi footer maupun tombol kirim */
   .back-to-top {
-    bottom: 40px !important;
+    bottom: 44px !important;
     right: 12px !important;
   }
 
-  /* --- Code block di Hero ---
-     Aktifkan wrap agar stack/focus terbaca tanpa scroll horizontal */
-  .code-block pre {
+  /* --- Blok kode di Hero ---
+     Selector diperbaiki: yang punya class .code-block adalah <pre> itu sendiri,
+     bukan <pre> di dalam .code-block. Tanpa ini kode tidak pernah wrap. */
+  .code-block {
     white-space: pre-wrap;
     word-break: break-word;
-    font-size: 85%;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .code-block code {
+    display: block;
+    white-space: inherit;
   }
 
-  /* --- Hero photo ---
-     Batas tinggi maksimal agar tidak mendorong ke bawah di mobile */
+  /* --- Foto hero ---
+     Jangan dipaksa pendek; biarkan rasio 4:5 tetap terlihat bagus */
   .hero-photo {
-    max-height: 60vw;
-    object-fit: cover;
+    max-height: none;
   }
 
-  /* --- Certificates card footer ---
-     Susun vertikal di mobile (fallback: baris saja, di mobile jadi kolom) */
-  .cert-footer {
-    flex-direction: row;
-    align-items: center;
-    gap: 1rem;
-  }
-  @media (max-width: 480px) {
-    .cert-footer {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.5rem;
-    }
-  }
-
-  /* --- Prevent text/chips cutoff ---
-     Word-break dan overflow untuk chip skill, paragraf, dan deskripsi */
-  .skill-chip {
-    overflow-wrap: break-word;
-    word-break: break-word;
-    white-space: normal;
-  }
+  /* --- Teks panjang --- */
+  .skill-chip,
   .about-paragraph {
     overflow-wrap: break-word;
     word-break: break-word;
@@ -640,16 +626,24 @@ html:not(.dark) .spotlight::after {
     font-size: 85%;
   }
 
-  /* --- Blok kode CONFIG di Hero ---
-     Pastikan nama file dan "bash — terminal" tidak terpotong */
-  .config-block pre {
-    white-space: pre-wrap;
-    word-break: break-word;
+  /* --- Footer kartu sertifikat --- */
+  .cert-footer {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .cert-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
   }
 }
 
 /* ==========================================================================
-   HOVER EFFECT: hanya aktif pada perangkat dengan cursor/hower
+   HOVER EFFECT: hanya aktif pada perangkat dengan cursor/hover
    ========================================================================== */
 @media (hover: hover) and (pointer: fine) {
   .project-card:hover {
@@ -661,17 +655,7 @@ html:not(.dark) .spotlight::after {
 }
 
 /* ==========================================================================
-   PROJECT CARD: urutan kartu tetap rapi, tidak tumpang tindih
-   ========================================================================== */
-@media (max-width: 768px) {
-  .project-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-  }
-}
-
-/* ==========================================================================
-   BACK-TOP BUTTON: pastikan jarak dari bawah status bar
+   BACK-TOP BUTTON: layar pendek (landscape HP)
    ========================================================================== */
 @media (max-height: 500px) {
   .back-to-top {
@@ -680,32 +664,13 @@ html:not(.dark) .spotlight::after {
 }
 
 /* ==========================================================================
-   HOVER EFFECT: hanya aktif pada perangkat dengan cursor/hower
+   SAFE AREA: iOS notch / home indicator
    ========================================================================== */
-@media (hover: hover) and (pointer: fine) {
-  .project-card:hover {
-    border-color: #58a6ff;
+@supports (padding: env(safe-area-inset-bottom)) {
+  body {
+    padding-bottom: calc(2.25rem + env(safe-area-inset-bottom));
   }
-  .project-card:hover h3 {
-    text-decoration: underline;
-  }
-}
-
-/* ==========================================================================
-   PROJECT CARD: urutan kartu tetap rapi, tidak tumpang tindih
-   ========================================================================== */
-@media (max-width: 768px) {
-  .project-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-  }
-}
-
-/* ==========================================================================
-   BACK-TOP BUTTON: pastikan jarak dari bawah status bar
-   ========================================================================== */
-@media (max-height: 500px) {
-  .back-to-top {
-    bottom: 24px !important;
+  footer {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }

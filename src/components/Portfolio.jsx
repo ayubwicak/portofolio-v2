@@ -17,7 +17,7 @@ export default function Portfolio({ onOpen }) {
     value === ALL ? t('filter.all') : value === 'Other' ? t('filter.other') : value;
 
   return (
-    <section id="proyek" className="py-16 border-t border-slate-200 dark:border-gh-border">
+    <section id="proyek" className="py-12 sm:py-16 border-t border-slate-200 dark:border-gh-border">
       <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div className="space-y-1.5">
           <p className="font-mono text-xs text-gh-blue">{t('portfolio.eyebrow')}</p>

@@ -48,7 +48,7 @@ export default function Skills({ onOpen }) {
   };
 
   return (
-    <section id="keahlian" className="py-16 border-t border-slate-200 dark:border-gh-border">
+    <section id="keahlian" className="py-12 sm:py-16 border-t border-slate-200 dark:border-gh-border">
       <Reveal className="mb-10 space-y-2 max-w-2xl">
         <p className="font-mono text-xs text-gh-blue">{t('skills.eyebrow')}</p>
         <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-[#e6edf3] tracking-tight">

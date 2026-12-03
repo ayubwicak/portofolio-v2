@@ -57,7 +57,7 @@ export default function Resume() {
   const { t } = useLang();
   const DATA = useData();
   return (
-    <section id="resume" className="py-16 border-t border-slate-200 dark:border-gh-border">
+    <section id="resume" className="py-12 sm:py-16 border-t border-slate-200 dark:border-gh-border">
       <Reveal className="mb-10 space-y-1.5">
         <p className="font-mono text-xs text-gh-blue">{t('resume.eyebrow')}</p>
         <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-[#e6edf3] tracking-tight">

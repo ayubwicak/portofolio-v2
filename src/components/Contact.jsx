@@ -57,7 +57,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="kontak" className="py-16 border-t border-slate-200 dark:border-gh-border">
+    <section id="kontak" className="py-12 sm:py-16 border-t border-slate-200 dark:border-gh-border">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <Reveal className="lg:col-span-5 space-y-6">
           <div className="space-y-2">
