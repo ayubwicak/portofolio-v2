@@ -1,97 +1,139 @@
-import { useLayoutEffect, useRef, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '../shared';
 
 const COLORS = ['rgba(88,166,255,', 'rgba(188,140,255,', 'rgba(63,185,80,'];
 const LINE = 'rgba(139,148,158,';
 
+/*
+ * Ukur ukuran canvas dengan fallback berlapis.
+ * offsetWidth/offsetHeight dipakai lebih dulu karena TIDAK dipengaruhi
+ * CSS transform/opacity (penyebab utama rect 0x0 saat mount di production).
+ */
+function measureCanvas(canvas) {
+  let w = canvas.offsetWidth;
+  let h = canvas.offsetHeight;
+
+  if (w < 1 || h < 1) {
+    const rect = canvas.getBoundingClientRect();
+    if (w < 1) w = rect.width;
+    if (h < 1) h = rect.height;
+  }
+  if (w < 1 || h < 1) {
+    const parent = canvas.parentElement;
+    if (parent) {
+      if (w < 1) w = parent.offsetWidth;
+      if (h < 1) h = parent.offsetHeight;
+    }
+  }
+  if (w < 1) w = window.innerWidth;
+  if (h < 1) h = window.innerHeight;
+
+  return { w: Math.max(1, w), h: Math.max(1, h) };
+}
+
 export default function HeroParticles() {
   const canvasRef = useRef(null);
   const reduce = usePrefersReducedMotion();
-  const canvasWidthRef = useRef(0);
-  const canvasHeightRef = useRef(0);
-  const particlesRef = useRef([]);
+  const frameRef = useRef(0);
+  const stateRef = useRef(null);
 
-  // Atur posisi awal di tengah-layar (bukan 0,0) - fallback kuat
-  const initDefaultPosition = () => {
-    const rect = canvasRef.current?.getBoundingClientRect();
-    // Jika rect.width/height === 0 (biasanya di produk saat CSS belum selesai load),
-    // langsung gunakan window.innerHeight sebagai fallback segera, jangan menunggu render selanjutnya
-    if (rect) {
-      canvasWidthRef.current = rect.width > 0 ? Math.max(1, rect.width) : window.innerWidth;
-      canvasHeightRef.current = rect.height > 0 ? Math.max(1, rect.height) : window.innerHeight;
-    } else {
-      canvasWidthRef.current = window.innerWidth;
-      canvasHeightRef.current = window.innerHeight;
-    }
-  };
-
-  useLayoutEffect(() => {
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let width = canvasWidthRef.current;
-    let height = canvasHeightRef.current;
-    let particles = [];
-    let frame = 0;
-    let inView = true;
     const pointer = { x: -9999, y: -9999, active: false };
 
-    // Inisialisasi ukuran dengan fallback yang kuat agar tidak pernah 0x0
-    initDefaultPosition();
+    // State internal disimpan di ref agar rapi dan bisa dipakai lintas closure
+    const state = {
+      width: 0,
+      height: 0,
+      particles: [],
+      inView: true,
+    };
+    stateRef.current = state;
 
-    const build = () => {
-      const rect = canvas.getBoundingClientRect();
-      width = Math.max(1, rect.width);
-      height = Math.max(1, rect.height);
-      // Fallback ganda: kalau tetap 0 (sangat jarang di produk), gunakan window
-      if (width < 1) width = window.innerWidth;
-      if (height < 1) height = window.innerHeight;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let retryId = 0;
+    let retries = 0;
 
+    const stop = () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+      frameRef.current = 0;
+    };
+
+    const seedParticles = (w, h) => {
+      const mobileMin = 36;
       const desktopMin = 28;
       const desktopMax = 160;
-      const mobileFragment = 0.60;
-      const mobileMin = 36;
+      const mobileFragment = 0.6;
 
-      const count = width < 640
-        ? Math.max(mobileMin, Math.round((width * mobileFragment) / 16))
-        : Math.max(desktopMin, Math.min(desktopMax, Math.round(width / 16)));
+      const count =
+        w < 640
+          ? Math.max(mobileMin, Math.round((w * mobileFragment) / 16))
+          : Math.max(desktopMin, Math.min(desktopMax, Math.round(w / 16)));
 
-      // Inisialisasi acak: bulir tersebar natural di seluruh canvas
-      particles = Array.from({ length: count }, (_, i) => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
+      // Semua partikel di-seed di koordinat acak penuh di dalam area canvas.
+      state.particles = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
         vx: (Math.random() - 0.5) * 0.5,
         vy: (Math.random() - 0.5) * 0.5,
         r: 0.8 + Math.random() * 1.8,
         color: COLORS[i % COLORS.length],
-        life: Math.random(),
       }));
     };
 
-    const draw = (animate) => {
-      const w = canvasWidthRef.current;
-      const h = canvasHeightRef.current;
-      if (w < 1 || h < 1) return;
+    const sizeCanvas = (w, h) => {
+      state.width = w;
+      state.height = h;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    /*
+     * build() hanya membuat partikel jika ukuran sudah valid.
+     * Jika tinggi masih 0 (layout belum siap), jangan seeding dengan tinggi 1
+     * karena itu membuat semua partikel menumpuk di garis atas.
+     */
+    const build = () => {
+      const { w, h } = measureCanvas(canvas);
+
+      // Ukuran belum masuk akal -> coba lagi di frame berikutnya.
+      if (w < 32 || h < 32) {
+        if (retries < 30) {
+          retries += 1;
+          retryId = requestAnimationFrame(build);
+        }
+        return;
+      }
+
+      retries = 0;
+      sizeCanvas(w, h);
+      seedParticles(w, h);
+      paint(false);
+      start();
+    };
+
+    const paint = (animate) => {
+      const { width: w, height: h, particles } = state;
+      if (w < 1 || h < 1 || particles.length === 0) return;
+
       ctx.clearRect(0, 0, w, h);
 
-      // Jarak koneksi yang pendek agar bulir terlihat natural
-      const linkDist = width < 640 ? Math.max(24, Math.round(width * 0.10)) : Math.max(32, Math.round(width * 0.08));
-
-      // Radius kecil, jangkauan kursor juga pendek
-      const cursorRadius = width < 640 ? 110 : 140;
+      const linkDist =
+        w < 640
+          ? Math.max(24, Math.round(w * 0.1))
+          : Math.max(32, Math.round(w * 0.08));
+      const cursorRadius = w < 640 ? 110 : 140;
       const cursorForce = 0.00012;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
         if (animate) {
-          // Pointer follow: sangat sedikit, jangkauan pendek
           const dx = pointer.x - p.x;
           const dy = pointer.y - p.y;
           const dist2 = dx * dx + dy * dy;
@@ -110,8 +152,8 @@ export default function HeroParticles() {
           p.y += p.vy;
           if (p.x < 0 || p.x > w) p.vx *= -1;
           if (p.y < 0 || p.y > h) p.vy *= -1;
-          p.x = Math.max(1, Math.min(w, p.x));
-          p.y = Math.max(1, Math.min(h, p.y));
+          p.x = Math.max(1, Math.min(w - 1, p.x));
+          p.y = Math.max(1, Math.min(h - 1, p.y));
         }
 
         ctx.beginPath();
@@ -120,7 +162,6 @@ export default function HeroParticles() {
         ctx.fill();
       }
 
-      // Garis koneksi dengan jarak pendek
       for (let i = 0; i < particles.length; i++) {
         const a = particles[i];
         for (let j = i + 1; j < particles.length; j++) {
@@ -139,7 +180,6 @@ export default function HeroParticles() {
         }
       }
 
-      // Jejak kursor dengan jangkauan pendek
       if (pointer.active) {
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
@@ -150,59 +190,44 @@ export default function HeroParticles() {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(pointer.x, pointer.y);
-            ctx.strokeStyle = `rgba(88,166,255,${(0.15 * (1 - dist / cursorRadius)).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(88,166,255,${(
+              0.15 *
+              (1 - dist / cursorRadius)
+            ).toFixed(3)})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
         }
       }
-
-      canvasWidthRef.current = width;
-      canvasHeightRef.current = height;
-      particlesRef.current = particles;
-    };
-
-    const stop = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
     };
 
     const loop = () => {
-      if (!inView || document.hidden || reduce) {
-        frame = 0;
+      if (!state.inView || document.hidden) {
+        frameRef.current = 0;
         return;
       }
-      draw(true);
-      frame = requestAnimationFrame(loop);
+      paint(true);
+      frameRef.current = requestAnimationFrame(loop);
     };
 
     const start = () => {
-      if (frame || reduce || !inView || document.hidden) return;
-      frame = requestAnimationFrame(loop);
+      if (frameRef.current || reduce || !state.inView || document.hidden) return;
+      frameRef.current = requestAnimationFrame(loop);
     };
 
-    // ResizeObserver: koreksi ukuran saat window resize atau komponen baru muncul
-    useEffect(() => {
-      const ro = new ResizeObserver((entries) => {
-        if (entries[0]) {
-          const { width, height } = entries[0].contentRect;
-          canvasWidthRef.current = width > 0 ? Math.max(1, width) : window.innerWidth;
-          canvasHeightRef.current = height > 0 ? Math.max(1, height) : window.innerHeight;
-          initDefaultPosition();
-          build();
-          if (reduce) draw(false);
-          else start();
-        }
-      });
-      ro.observe(canvas);
-      return () => ro.disconnect();
-    }, []);
-
     const onResize = () => {
-      initDefaultPosition();
-      build();
-      if (reduce) draw(false);
-      else start();
+      const { w, h } = measureCanvas(canvas);
+      if (w < 32 || h < 32) return;
+
+      const changed =
+        Math.abs(w - state.width) > 2 || Math.abs(h - state.height) > 2;
+      if (!changed) return;
+
+      sizeCanvas(w, h);
+      // Re-seed hanya jika ukuran berubah signifikan, supaya tidak "melemparkan" partikel
+      seedParticles(w, h);
+      paint(false);
+      start();
     };
 
     const onPointerMove = (e) => {
@@ -231,8 +256,8 @@ export default function HeroParticles() {
     if (typeof IntersectionObserver !== 'undefined') {
       io = new IntersectionObserver(
         ([entry]) => {
-          inView = entry.isIntersecting;
-          if (inView) start();
+          state.inView = entry.isIntersecting;
+          if (state.inView) start();
           else stop();
         },
         { threshold: 0 }
@@ -240,9 +265,29 @@ export default function HeroParticles() {
       io.observe(canvas);
     }
 
+    /*
+     * ResizeObserver (didaftarkan di dalam effect yang sama, BUKAN hook lain)
+     * memastikan canvas dibangun ulang begitu layout benar-benar punya ukuran.
+     */
+    let ro;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => {
+        if (state.particles.length === 0) build();
+        else onResize();
+      });
+      ro.observe(canvas);
+      if (canvas.parentElement) ro.observe(canvas.parentElement);
+    }
+
+    // Bangun sekarang; build() akan retry sendiri jika layout belum siap.
     build();
-    if (reduce) draw(false);
-    else start();
+
+    // Jaring pengaman: setelah font & layout selesai, paksa ukur ulang.
+    const onLoad = () => build();
+    window.addEventListener('load', onLoad);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => build()).catch(() => {});
+    }
 
     window.addEventListener('resize', onResize);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -251,7 +296,10 @@ export default function HeroParticles() {
 
     return () => {
       stop();
+      cancelAnimationFrame(retryId);
       io?.disconnect();
+      ro?.disconnect();
+      window.removeEventListener('load', onLoad);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);
